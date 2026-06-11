@@ -4,14 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vultr LLM Result</title>
+  <link rel="stylesheet" href="vendor/pico.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-theme="light">
   <main class="page">
     <header class="page-header">
-      <div>
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="" width="44" height="44">
+        <div>
         <h1 id="title">Vultr LLM Result</h1>
         <p id="meta">Waiting for response...</p>
+        </div>
       </div>
       <button id="copy" class="secondary" type="button" disabled>Copy</button>
     </header>
@@ -31,4 +35,3 @@
   <script src="result.js"></script>
 </body>
 </html>
-

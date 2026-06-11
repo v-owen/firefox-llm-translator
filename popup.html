@@ -4,15 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vultr LLM Translator</title>
+  <link rel="stylesheet" href="vendor/pico.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="popup">
+<body class="popup" data-theme="light">
   <header class="topbar">
-    <div>
-      <h1>Vultr LLM</h1>
-      <p>Translate or digest selected text.</p>
+    <div class="brand">
+      <img src="icons/icon-48.png" alt="" width="40" height="40">
+      <div>
+        <h1>Vultr LLM</h1>
+        <p>Translate or digest selected text.</p>
+      </div>
     </div>
-    <button id="options" class="icon-button" title="Options" type="button">Options</button>
+    <button id="options" class="secondary outline compact" title="Options" type="button">Options</button>
   </header>
 
   <main class="stack">
@@ -30,7 +34,7 @@
       <textarea id="text" rows="8" placeholder="Select text on a page, or paste text here."></textarea>
     </label>
 
-    <button id="run" class="primary" type="button">Send to Vultr LLM</button>
+    <button id="run" type="button">Send to Vultr LLM</button>
     <div id="status" class="status"></div>
   </main>
 
