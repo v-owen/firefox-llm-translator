@@ -1,0 +1,6 @@
+.github
+.git
+.gitignore
+artifacts
+README.md
+config.example.js

@@ -1,0 +1,61 @@
+name: Build Firefox Extension
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validate and Package
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create safe config.js for CI
+        shell: bash
+        run: |
+          cat > config.js <<'EOF'
+          window.VULTR_LLM_CONFIG = {
+            baseUrl: "${{ vars.VLLM_BASE_URL || 'http://your-vllm-host:8000' }}",
+            model: "${{ vars.VLLM_MODEL || 'Qwen/Qwen2.5-1.5B-Instruct' }}",
+            apiKey: "",
+            targetLanguage: "${{ vars.VLLM_TARGET_LANGUAGE || 'Traditional Chinese' }}",
+            maxTokens: 700
+          };
+          EOF
+
+      - name: Validate manifest
+        run: python3 -m json.tool manifest.json >/dev/null
+
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          npm --version
+          for file in *.js; do
+            node --check "$file"
+          done
+
+      - name: Install web-ext
+        run: npm install --global web-ext
+
+      - name: Lint extension
+        run: web-ext lint --source-dir .
+
+      - name: Build extension zip
+        run: web-ext build --source-dir . --artifacts-dir artifacts --overwrite-dest
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: firefox-llm-translator
+          path: artifacts/*.zip
+          if-no-files-found: error
