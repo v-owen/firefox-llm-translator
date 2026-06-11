@@ -4,14 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vultr LLM Translator Options</title>
+  <link rel="stylesheet" href="vendor/pico.min.css">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-theme="light">
   <main class="options-page">
     <header class="page-header">
-      <div>
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="" width="44" height="44">
+        <div>
         <h1>Vultr LLM Settings</h1>
         <p>Configure the OpenAI-compatible vLLM endpoint used by the extension.</p>
+        </div>
       </div>
     </header>
 
@@ -42,7 +46,7 @@
       </label>
 
       <div class="actions">
-        <button class="primary" type="submit">Save</button>
+        <button type="submit">Save</button>
         <button id="test" class="secondary" type="button">Save and Test</button>
       </div>
       <div id="status" class="status"></div>
@@ -52,4 +56,3 @@
   <script src="options.js"></script>
 </body>
 </html>
-
