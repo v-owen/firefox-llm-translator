@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vultr LLM Translator Options</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="options-page">
+    <header class="page-header">
+      <div>
+        <h1>Vultr LLM Settings</h1>
+        <p>Configure the OpenAI-compatible vLLM endpoint used by the extension.</p>
+      </div>
+    </header>
+
+    <form id="form" class="settings">
+      <label class="field">
+        <span>Base URL</span>
+        <input id="baseUrl" type="url" required>
+      </label>
+
+      <label class="field">
+        <span>Model</span>
+        <input id="model" type="text" required>
+      </label>
+
+      <label class="field">
+        <span>API Key</span>
+        <input id="apiKey" type="password" autocomplete="off" required>
+      </label>
+
+      <label class="field">
+        <span>Target Language</span>
+        <input id="targetLanguage" type="text" required>
+      </label>
+
+      <label class="field">
+        <span>Max Tokens</span>
+        <input id="maxTokens" type="number" min="64" max="4096" step="1" required>
+      </label>
+
+      <div class="actions">
+        <button class="primary" type="submit">Save</button>
+        <button id="test" class="secondary" type="button">Save and Test</button>
+      </div>
+      <div id="status" class="status"></div>
+    </form>
+  </main>
+
+  <script src="options.js"></script>
+</body>
+</html>
+

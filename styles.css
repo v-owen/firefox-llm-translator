@@ -1,0 +1,202 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f7f8;
+  color: #171717;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body.popup {
+  width: 380px;
+  min-height: 420px;
+  background: #ffffff;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #dedee3;
+  padding: 14px 16px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 18px;
+}
+
+h2 {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.topbar p,
+.page-header p {
+  color: #5f6368;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.stack,
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.field span {
+  color: #333333;
+  font-size: 12px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid #c8c8cf;
+  border-radius: 6px;
+  color: #171717;
+  font: inherit;
+  padding: 8px 10px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary {
+  background: #175ddc;
+  color: white;
+  padding: 10px 12px;
+}
+
+.secondary,
+.icon-button {
+  background: #e8eaed;
+  color: #171717;
+  padding: 9px 12px;
+}
+
+.icon-button {
+  min-width: 36px;
+}
+
+.status {
+  color: #5f6368;
+  min-height: 20px;
+  word-break: break-word;
+}
+
+.status.ok {
+  color: #137333;
+}
+
+.status.warn {
+  color: #8a5a00;
+}
+
+.status.error {
+  color: #b3261e;
+}
+
+.page,
+.options-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  gap: 16px;
+}
+
+article,
+.settings {
+  background: #ffffff;
+  border: 1px solid #dedee3;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.settings {
+  max-width: 760px;
+  padding: 18px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.output,
+.source {
+  min-height: 220px;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.source {
+  color: #424242;
+}
+
+@media (max-width: 800px) {
+  .page,
+  .options-page {
+    padding: 16px;
+  }
+
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-header {
+    flex-direction: column;
+  }
+}
+

@@ -1,0 +1,46 @@
+{
+  "manifest_version": 2,
+  "name": "Vultr LLM Translator",
+  "version": "1.0.0",
+  "description": "Translate and digest selected browser text with your Vultr vLLM server.",
+  "permissions": [
+    "<all_urls>",
+    "contextMenus",
+    "clipboardWrite",
+    "storage",
+    "tabs",
+    "notifications"
+  ],
+  "background": {
+    "scripts": [
+      "config.js",
+      "background.js"
+    ],
+    "persistent": false
+  },
+  "browser_action": {
+    "default_title": "Vultr LLM Translator",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "browser_style": false
+  },
+  "commands": {
+    "translate-selection": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Translate selected text with Vultr LLM"
+    },
+    "digest-selection": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U",
+        "mac": "Command+Shift+U"
+      },
+      "description": "Digest selected text with Vultr LLM"
+    }
+  },
+  "content_security_policy": "script-src 'self'; object-src 'self'"
+}

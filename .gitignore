@@ -1,0 +1,5 @@
+config.js
+artifacts/
+web-ext-artifacts/
+*.zip
+*.xpi
