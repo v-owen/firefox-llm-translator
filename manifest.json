@@ -3,6 +3,13 @@
   "name": "Vultr LLM Translator",
   "version": "1.0.2",
   "description": "Translate and digest selected browser text with your Vultr vLLM server.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
   "permissions": [
     "<all_urls>",
     "contextMenus",
@@ -31,7 +38,12 @@
   ],
   "browser_action": {
     "default_title": "Vultr LLM Translator",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
   },
   "options_ui": {
     "page": "options.html",
