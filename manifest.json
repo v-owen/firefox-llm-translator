@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Vultr LLM Translator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Translate and digest selected browser text with your Vultr vLLM server.",
   "permissions": [
     "<all_urls>",
@@ -40,6 +40,11 @@
         "mac": "Command+Shift+U"
       },
       "description": "Digest selected text with Vultr LLM"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "{db7be92a-688d-469a-8afd-8a0ba5144d40}"
     }
   },
   "content_security_policy": "script-src 'self'; object-src 'self'"
