@@ -18,6 +18,17 @@
     ],
     "persistent": false
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
   "browser_action": {
     "default_title": "Vultr LLM Translator",
     "default_popup": "popup.html"
