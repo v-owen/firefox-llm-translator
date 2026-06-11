@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vultr LLM Translator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup">
+  <header class="topbar">
+    <div>
+      <h1>Vultr LLM</h1>
+      <p>Translate or digest selected text.</p>
+    </div>
+    <button id="options" class="icon-button" title="Options" type="button">Options</button>
+  </header>
+
+  <main class="stack">
+    <label class="field">
+      <span>Mode</span>
+      <select id="mode">
+        <option value="translate">Translate</option>
+        <option value="digest">Digest</option>
+        <option value="explain">Explain</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Text</span>
+      <textarea id="text" rows="8" placeholder="Select text on a page, or paste text here."></textarea>
+    </label>
+
+    <button id="run" class="primary" type="button">Send to Vultr LLM</button>
+    <div id="status" class="status"></div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

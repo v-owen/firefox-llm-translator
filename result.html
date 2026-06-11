@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vultr LLM Result</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <h1 id="title">Vultr LLM Result</h1>
+        <p id="meta">Waiting for response...</p>
+      </div>
+      <button id="copy" class="secondary" type="button" disabled>Copy</button>
+    </header>
+
+    <section class="result-grid">
+      <article>
+        <h2>Result</h2>
+        <pre id="result" class="output">Loading...</pre>
+      </article>
+      <article>
+        <h2>Source Text</h2>
+        <pre id="source" class="source"></pre>
+      </article>
+    </section>
+  </main>
+
+  <script src="result.js"></script>
+</body>
+</html>
+
