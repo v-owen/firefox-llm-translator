@@ -1,0 +1,69 @@
+name: Sign Firefox XPI
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    name: Build and sign Firefox extension
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create safe config.js for CI
+        shell: bash
+        run: |
+          cat > config.js <<'EOF'
+          window.VULTR_LLM_CONFIG = {
+            baseUrl: "${{ vars.VLLM_BASE_URL || 'http://your-vllm-host:8000' }}",
+            model: "${{ vars.VLLM_MODEL || 'Qwen/Qwen2.5-1.5B-Instruct' }}",
+            apiKey: "",
+            targetLanguage: "${{ vars.VLLM_TARGET_LANGUAGE || 'Traditional Chinese' }}",
+            maxTokens: 700
+          };
+          EOF
+
+      - name: Validate manifest JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8'))"
+
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          for file in *.js; do
+            node --check "$file"
+          done
+
+      - name: Lint extension
+        run: npx --yes web-ext lint --source-dir .
+
+      - name: Sign extension for self-distribution
+        run: |
+          npx --yes web-ext sign \
+            --source-dir . \
+            --artifacts-dir web-ext-artifacts \
+            --channel unlisted \
+            --api-key "$AMO_JWT_ISSUER" \
+            --api-secret "$AMO_JWT_SECRET"
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+
+      - name: Upload signed XPI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-firefox-xpi
+          path: web-ext-artifacts/*.xpi
+          if-no-files-found: error
