@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Vultr LLM Translator",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Translate and digest selected browser text with your Vultr vLLM server.",
   "permissions": [
     "<all_urls>",

@@ -9,6 +9,7 @@ Firefox WebExtension for translating, digesting, and explaining selected browser
 3. Select `manifest.json` inside this folder.
 4. Select text on any normal web page.
 5. Right-click and choose `Translate with Vultr LLM`, `Digest with Vultr LLM`, or `Explain with Vultr LLM`.
+6. The result appears in a floating panel on the same page.
 
 You can also press:
 
@@ -16,7 +17,7 @@ You can also press:
 - `Ctrl+Shift+U` for digest.
 - On macOS, use `Command+Shift+Y` and `Command+Shift+U`.
 
-The toolbar popup also accepts selected text or pasted text.
+The keyboard shortcuts also show the floating panel. The toolbar popup accepts selected text or pasted text and opens the full result page.
 
 ## Configure
 
