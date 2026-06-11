@@ -186,7 +186,8 @@ async function getActiveTabSelection() {
   const text = (results || []).find((value) => typeof value === "string" && value.trim());
   return {
     text: text || "",
-    sourceUrl: tab.url || ""
+    sourceUrl: tab.url || "",
+    tab
   };
 }
 
@@ -225,10 +226,93 @@ async function runText(mode, text, sourceUrl) {
   return job.id;
 }
 
+async function ensureContentScript(tabId) {
+  try {
+    await browser.tabs.sendMessage(tabId, { type: "vultr-overlay-ping" });
+    return true;
+  } catch (_) {
+    try {
+      await browser.tabs.executeScript(tabId, { file: "content.js" });
+      await browser.tabs.sendMessage(tabId, { type: "vultr-overlay-ping" });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+}
+
+async function sendOverlayMessage(tabId, message) {
+  const ready = await ensureContentScript(tabId);
+  if (!ready) return false;
+
+  try {
+    await browser.tabs.sendMessage(tabId, message);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function runTextInline(mode, text, sourceUrl, tab) {
+  const cleanText = String(text || "").trim();
+  if (!cleanText) {
+    await browser.notifications.create({
+      type: "basic",
+      title: "Vultr LLM Translator",
+      message: "Select text first."
+    });
+    return null;
+  }
+
+  if (!tab || !tab.id) {
+    return runText(mode, cleanText, sourceUrl);
+  }
+
+  const shown = await sendOverlayMessage(tab.id, {
+    type: "vultr-overlay-loading",
+    mode
+  });
+
+  if (!shown) {
+    return runText(mode, cleanText, sourceUrl);
+  }
+
+  const job = makeJob(mode, cleanText, sourceUrl);
+  await saveJob(job);
+
+  try {
+    const result = await callVllm(mode, cleanText);
+    await saveJob({
+      ...job,
+      status: "done",
+      result,
+      updatedAt: Date.now()
+    });
+    await sendOverlayMessage(tab.id, {
+      type: "vultr-overlay-result",
+      result
+    });
+  } catch (error) {
+    const message = error && error.message ? error.message : String(error);
+    await saveJob({
+      ...job,
+      status: "error",
+      error: message,
+      updatedAt: Date.now()
+    });
+    await sendOverlayMessage(tab.id, {
+      type: "vultr-overlay-error",
+      error: message
+    });
+  }
+
+  return job.id;
+}
+
 async function runSelection(mode) {
   try {
     const selection = await getActiveTabSelection();
-    return runText(mode, selection.text, selection.sourceUrl);
+    return runTextInline(mode, selection.text, selection.sourceUrl, selection.tab);
   } catch (error) {
     await browser.notifications.create({
       type: "basic",
@@ -263,7 +347,7 @@ browser.runtime.onInstalled.addListener(async () => {
 
 browser.contextMenus.onClicked.addListener((info, tab) => {
   if (!MODES[info.menuItemId]) return;
-  runText(info.menuItemId, info.selectionText || "", tab && tab.url);
+  runTextInline(info.menuItemId, info.selectionText || "", tab && tab.url, tab);
 });
 
 browser.commands.onCommand.addListener((command) => {
