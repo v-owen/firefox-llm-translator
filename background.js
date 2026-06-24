@@ -17,7 +17,15 @@ const MODES = {
   translate: {
     title: "Translate",
     menuTitle: "Translate with Vultr LLM",
-    userPrompt: (text) => text
+    userPrompt: (text, config) => [
+      `Translate the selected text into ${config.targetLanguage}.`,
+      "Preserve names, URLs, code, numbers, and formatting where practical.",
+      "If the text has multiple possible meanings, choose the most likely meaning from context.",
+      "Return only the translation.",
+      "",
+      "Selected text:",
+      text
+    ].join("\n")
   },
   digest: {
     title: "Digest",
