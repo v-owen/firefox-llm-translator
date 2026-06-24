@@ -8,6 +8,7 @@
   let host = null;
   let shadow = null;
   let resultText = "";
+  let outsideClickController = null;
 
   function modeTitle(mode) {
     if (mode === "digest") return "Digest";
@@ -212,13 +213,44 @@
     shadow.querySelector(".close").addEventListener("click", closePanel);
     shadow.querySelector(".copy").addEventListener("click", copyResult);
     document.documentElement.appendChild(host);
+    watchOutsideClicks();
   }
 
   function closePanel() {
+    stopWatchingOutsideClicks();
     if (host) host.remove();
     host = null;
     shadow = null;
     resultText = "";
+  }
+
+  function isPanelEvent(event) {
+    if (!host) return false;
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    return path.includes(host) || event.target === host || host.contains(event.target);
+  }
+
+  function closePanelOnOutsideClick(event) {
+    if (!host || isPanelEvent(event)) return;
+    closePanel();
+  }
+
+  function stopWatchingOutsideClicks() {
+    if (!outsideClickController) return;
+    outsideClickController.abort();
+    outsideClickController = null;
+  }
+
+  function watchOutsideClicks() {
+    stopWatchingOutsideClicks();
+    outsideClickController = new AbortController();
+    const options = {
+      capture: true,
+      signal: outsideClickController.signal
+    };
+
+    document.addEventListener("pointerdown", closePanelOnOutsideClick, options);
+    document.addEventListener("contextmenu", closePanelOnOutsideClick, options);
   }
 
   async function copyResult() {
