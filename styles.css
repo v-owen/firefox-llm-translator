@@ -1,22 +1,25 @@
 :root {
-  --pico-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --pico-primary: #1268d8;
-  --pico-primary-background: #1268d8;
-  --pico-primary-border: #1268d8;
-  --pico-primary-hover-background: #0d56b7;
-  --pico-primary-hover-border: #0d56b7;
-  --pico-border-radius: 0.45rem;
+  --pico-font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --pico-primary: #0b5fff;
+  --pico-primary-background: #0b5fff;
+  --pico-primary-border: #0b5fff;
+  --pico-primary-hover-background: #0848c6;
+  --pico-primary-hover-border: #0848c6;
+  --pico-border-radius: 1rem;
+  --pico-card-box-shadow: 0 1rem 2.5rem rgba(15, 23, 42, 0.08);
 }
 
 body {
   background:
-    radial-gradient(circle at top left, rgba(18, 104, 216, 0.11), transparent 34rem),
-    #f7f9fc;
+    radial-gradient(circle at top left, rgba(11, 95, 255, 0.16), transparent 30rem),
+    radial-gradient(circle at right top, rgba(0, 194, 171, 0.12), transparent 18rem),
+    linear-gradient(180deg, #f9fbff 0%, #eef3f9 100%);
+  color: #0f172a;
 }
 
 body.popup {
-  width: 390px;
-  min-height: 430px;
+  width: 396px;
+  min-height: 432px;
   margin: 0;
   overflow: auto;
 }
@@ -32,101 +35,16 @@ p {
 }
 
 h1 {
-  font-size: 1.1rem;
-  line-height: 1.2;
+  font-size: 1.2rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 
 h2 {
-  font-size: 0.95rem;
-  margin-bottom: 0.55rem;
-}
-
-.topbar {
-  align-items: center;
-  background: linear-gradient(135deg, #0a4bc7 0%, #05bfc4 100%);
-  color: #ffffff;
-  display: flex;
-  gap: 0.75rem;
-  justify-content: space-between;
-  padding: 0.9rem 1rem;
-}
-
-.topbar p {
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 0.78rem;
-  margin-top: 0.15rem;
-}
-
-.topbar h1 {
-  color: #ffffff;
-}
-
-.brand {
-  align-items: center;
-  display: flex;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.brand img {
-  border-radius: 0.7rem;
-  box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.15);
-  flex: 0 0 auto;
-}
-
-.stack,
-.settings {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
-.field {
-  margin: 0;
-}
-
-.field span {
-  color: #344054;
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  margin-bottom: 0.35rem;
-}
-
-textarea {
-  min-height: 9rem;
-  resize: vertical;
-}
-
-.compact {
-  padding: 0.4rem 0.65rem;
-}
-
-.topbar .secondary {
-  --pico-color: #ffffff;
-  --pico-border-color: rgba(255, 255, 255, 0.7);
-  --pico-background-color: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  font-size: 0.78rem;
-}
-
-.status {
-  color: #667085;
   font-size: 0.82rem;
-  min-height: 1.25rem;
-  word-break: break-word;
-}
-
-.status.ok {
-  color: #137333;
-}
-
-.status.warn {
-  color: #8a5a00;
-}
-
-.status.error {
-  color: #b3261e;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.7rem;
+  text-transform: uppercase;
 }
 
 .page,
@@ -134,6 +52,13 @@ textarea {
   margin: 0 auto;
   max-width: 1080px;
   padding: 1.5rem;
+}
+
+.page::before,
+.options-page::before {
+  content: "";
+  display: block;
+  height: 0;
 }
 
 .page-header {
@@ -145,13 +70,115 @@ textarea {
 }
 
 .page-header p {
-  color: #667085;
-  font-size: 0.9rem;
-  margin-top: 0.2rem;
+  color: #5b6475;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  margin-top: 0.35rem;
 }
 
+.page-header > button,
+.topbar .secondary,
+.actions button {
+  margin: 0;
+}
+
+.brand {
+  align-items: center;
+  display: flex;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.brand img {
+  border-radius: 1rem;
+  box-shadow: 0 0.75rem 1.8rem rgba(15, 23, 42, 0.16);
+  flex: 0 0 auto;
+}
+
+.stack,
 .settings {
-  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.topbar {
+  align-items: center;
+  background: linear-gradient(135deg, rgba(11, 95, 255, 0.96), rgba(0, 194, 171, 0.88));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.9rem 1rem;
+}
+
+.topbar p {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.78rem;
+  margin-top: 0.18rem;
+}
+
+.topbar h1 {
+  color: #ffffff;
+}
+
+.topbar .secondary,
+.page-header .secondary,
+.compact {
+  --pico-background-color: rgba(255, 255, 255, 0.16);
+  --pico-border-color: rgba(255, 255, 255, 0.55);
+  --pico-color: #ffffff;
+  color: #ffffff;
+  backdrop-filter: blur(14px);
+}
+
+.topbar .secondary:hover,
+.page-header .secondary:hover {
+  --pico-background-color: rgba(255, 255, 255, 0.24);
+}
+
+.field {
+  margin: 0;
+}
+
+.field span {
+  color: #334155;
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+}
+
+textarea {
+  min-height: 10rem;
+  resize: vertical;
+}
+
+.compact {
+  padding: 0.45rem 0.7rem;
+}
+
+.status {
+  color: #64748b;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  min-height: 1.25rem;
+  word-break: break-word;
+}
+
+.status.ok {
+  color: #0f7a4a;
+}
+
+.status.warn {
+  color: #9a6700;
+}
+
+.status.error {
+  color: #b42318;
 }
 
 .actions {
@@ -161,22 +188,49 @@ textarea {
 }
 
 .actions button {
-  margin: 0;
   width: auto;
 }
 
 .result-grid {
   display: grid;
   gap: 1rem;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.8fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+}
+
+.result-grid article,
+.settings,
+.stack,
+.page-header,
+.topbar {
+  border-radius: 1.1rem;
+}
+
+.result-grid article,
+.settings {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  box-shadow: var(--pico-card-box-shadow);
+  backdrop-filter: blur(14px);
+}
+
+.result-grid article {
+  margin: 0;
+}
+
+.result-grid article h2 {
+  color: #475569;
+}
+
+.result-grid article:first-child {
+  background: linear-gradient(180deg, rgba(11, 95, 255, 0.06), rgba(255, 255, 255, 0.82));
 }
 
 pre {
-  background: #f5f7fb;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 1rem;
   margin: 0;
-  padding: 0.85rem;
+  padding: 1rem;
   white-space: pre-wrap;
   word-break: break-word;
 }
@@ -186,10 +240,17 @@ pre {
   max-height: 70vh;
   min-height: 220px;
   overflow: auto;
+  line-height: 1.65;
+  font-size: 1rem;
+}
+
+.output {
+  color: #0f172a;
 }
 
 .source {
-  color: #475467;
+  color: #475569;
+  background: rgba(248, 250, 252, 0.95);
 }
 
 @media (max-width: 800px) {
@@ -198,8 +259,10 @@ pre {
     padding: 1rem;
   }
 
-  .page-header {
+  .page-header,
+  .topbar {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .result-grid {

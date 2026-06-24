@@ -1,6 +1,6 @@
 # Vultr LLM Translator
 
-Firefox WebExtension for translating, digesting, and explaining selected browser text with your Vultr vLLM OpenAI-compatible server.
+Firefox WebExtension for translating, digesting, and explaining selected browser text with an OpenAI-compatible LLM server.
 
 ## Use
 
@@ -27,20 +27,23 @@ Create a local config from the example before loading the extension:
 cp config.example.js config.js
 ```
 
-Then edit `config.js` directly or open the extension options page in Firefox. `config.js` is intentionally ignored by Git because it contains your API key.
+Then edit `config.js` directly or open the extension options page in Firefox. `config.js` is intentionally ignored by Git because it may contain an API key.
 
-The extension calls:
+Configure:
+
+- **Base URL:** the address of your LLM server, without `/v1/chat/completions`. For a Mac mini on your LAN, this may look like `http://your-mac-mini.local:8000`.
+- **Model:** the exact model ID exposed by the server.
+- **API key:** optional for a trusted local server; required if your server enforces authentication.
+- **Max tokens:** `512` is a responsive starting point for short translations. Increase it only if longer translations are being cut off.
+
+The server must expose an OpenAI-compatible endpoint at:
 
 ```text
-http://your-vllm-host:8000/v1/chat/completions
+<base-url>/v1/chat/completions
 ```
 
-using the model:
-
-```text
-Qwen/Qwen2.5-1.5B-Instruct
-```
+For lower perceived latency on an Apple-silicon server, responses are streamed into the inline panel as tokens arrive. Translation requests use deterministic sampling, ask Qwen-style models to disable thinking, and avoid generating an additional summary.
 
 ## Important
 
-This is a personal/local extension. `config.js` contains the vLLM API key, and any browser extension user can inspect extension files. Do not distribute this folder with a real API key.
+Any API key stored in `config.js` or the extension options can be inspected by someone with access to the Firefox profile or extension files. Do not distribute a configured copy containing a real key.

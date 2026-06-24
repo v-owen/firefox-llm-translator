@@ -69,75 +69,137 @@
       <style>
         :host {
           color-scheme: light;
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+          font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
         }
 
         .panel {
-          background: #ffffff;
-          border: 1px solid #d9dce3;
-          border-radius: 8px;
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-          color: #171717;
+          background:
+            radial-gradient(circle at top right, rgba(11, 95, 255, 0.10), transparent 10rem),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.96));
+          border: 1px solid rgba(148, 163, 184, 0.28);
+          border-radius: 18px;
+          box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+          color: #0f172a;
           overflow: hidden;
+          width: 100%;
+        }
+
+        .accent {
+          background: linear-gradient(90deg, #0b5fff 0%, #00c2ab 100%);
+          height: 4px;
           width: 100%;
         }
 
         .header {
           align-items: center;
-          background: #f6f7f9;
-          border-bottom: 1px solid #e4e6eb;
+          background: rgba(255, 255, 255, 0.72);
+          border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+          backdrop-filter: blur(14px);
           display: flex;
-          gap: 8px;
+          gap: 12px;
           justify-content: space-between;
-          padding: 9px 10px;
+          padding: 12px 13px;
+        }
+
+        .title-block {
+          min-width: 0;
+        }
+
+        .eyebrow {
+          color: #2563eb;
+          font-size: 10px;
+          font-weight: 800;
+          letter-spacing: 0.14em;
+          margin-bottom: 3px;
+          text-transform: uppercase;
         }
 
         .title {
-          font-size: 13px;
+          font-size: 14px;
           font-weight: 700;
           line-height: 1.2;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .subtitle {
+          color: #64748b;
+          font-size: 11px;
+          line-height: 1.3;
+          margin-top: 3px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
 
         .actions {
           display: flex;
-          gap: 6px;
+          gap: 8px;
+          flex-shrink: 0;
         }
 
         button {
-          background: #edf0f5;
-          border: 0;
-          border-radius: 5px;
-          color: #1f1f1f;
+          background: rgba(255, 255, 255, 0.78);
+          border: 1px solid rgba(148, 163, 184, 0.24);
+          border-radius: 999px;
+          color: #0f172a;
           cursor: pointer;
-          font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-          padding: 6px 8px;
+          font: 700 12px/1 "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+          padding: 7px 11px;
+          transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
         }
 
         button:hover {
-          background: #dfe4ed;
+          background: rgba(255, 255, 255, 0.96);
+          box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10);
+          transform: translateY(-1px);
         }
 
         .body {
+          background:
+            radial-gradient(circle at top left, rgba(11, 95, 255, 0.05), transparent 12rem),
+            rgba(255, 255, 255, 0.68);
           font-size: 13px;
-          line-height: 1.45;
+          line-height: 1.65;
           max-height: min(420px, 55vh);
           overflow: auto;
-          padding: 11px 12px;
+          padding: 14px 15px 15px;
           white-space: pre-wrap;
           word-break: break-word;
         }
 
+        .body p {
+          margin: 0;
+        }
+
+        .body::selection {
+          background: rgba(11, 95, 255, 0.18);
+        }
+
         .loading {
-          color: #5f6368;
+          color: #475569;
+          font-style: italic;
         }
 
         .error {
           color: #b3261e;
         }
+
+        .hint {
+          color: #64748b;
+          font-size: 11px;
+          margin-top: 10px;
+        }
       </style>
       <section class="panel" role="dialog" aria-live="polite">
+        <div class="accent"></div>
         <div class="header">
-          <div class="title"></div>
+          <div class="title-block">
+            <div class="eyebrow">Vultr LLM</div>
+            <div class="title"></div>
+            <div class="subtitle"></div>
+          </div>
           <div class="actions">
             <button class="copy" type="button" hidden>Copy</button>
             <button class="close" type="button">Close</button>
@@ -174,6 +236,7 @@
     ensurePanel();
     resultText = "";
     shadow.querySelector(".title").textContent = `Vultr LLM ${modeTitle(mode)}`;
+    shadow.querySelector(".subtitle").textContent = "Generating an inline response panel.";
     const body = shadow.querySelector(".body");
     body.className = "body loading";
     body.textContent = "Sending to Vultr LLM...";
@@ -186,7 +249,18 @@
     const body = shadow.querySelector(".body");
     body.className = "body";
     body.textContent = resultText || "No result returned.";
+    shadow.querySelector(".subtitle").textContent = "Ready. You can copy the response or close the panel.";
     shadow.querySelector(".copy").hidden = !resultText;
+  }
+
+  function renderStream(text) {
+    if (!shadow) ensurePanel();
+    resultText = text || "";
+    const body = shadow.querySelector(".body");
+    body.className = "body";
+    body.textContent = resultText || "Waiting for the first token...";
+    shadow.querySelector(".subtitle").textContent = "Receiving the response from the LLM server.";
+    shadow.querySelector(".copy").hidden = true;
   }
 
   function renderError(message) {
@@ -195,6 +269,7 @@
     const body = shadow.querySelector(".body");
     body.className = "body error";
     body.textContent = message || "Request failed.";
+    shadow.querySelector(".subtitle").textContent = "The inline request could not be completed.";
     shadow.querySelector(".copy").hidden = true;
   }
 
@@ -208,6 +283,11 @@
 
     if (message.type === "vultr-overlay-result") {
       renderResult(message.result || "");
+      return Promise.resolve({ ok: true });
+    }
+
+    if (message.type === "vultr-overlay-stream") {
+      renderStream(message.result || "");
       return Promise.resolve({ ok: true });
     }
 

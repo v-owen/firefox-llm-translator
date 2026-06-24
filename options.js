@@ -32,7 +32,7 @@ function fillForm(config) {
   fields.model.value = config.model || "";
   fields.apiKey.value = config.apiKey || "";
   fields.targetLanguage.value = config.targetLanguage || "";
-  fields.maxTokens.value = config.maxTokens || 700;
+  fields.maxTokens.value = config.maxTokens || 512;
 }
 
 async function save() {
@@ -72,4 +72,3 @@ async function init() {
 }
 
 init();
-
