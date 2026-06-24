@@ -42,7 +42,7 @@ The server must expose an OpenAI-compatible endpoint at:
 <base-url>/v1/chat/completions
 ```
 
-For lower perceived latency on an Apple-silicon server, responses are streamed into the inline panel as tokens arrive. Translation requests use deterministic sampling, ask Qwen-style models to disable thinking, and avoid generating an additional summary.
+For lower perceived latency on an Apple-silicon server, responses are streamed into the inline panel as tokens arrive. Translation requests use deterministic sampling, ask reasoning-capable models to disable thinking, and avoid generating an additional summary.
 
 ## Important
 
