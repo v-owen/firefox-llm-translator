@@ -28,11 +28,11 @@ jobs:
         run: |
           cat > config.js <<'EOF'
           window.VULTR_LLM_CONFIG = {
-            baseUrl: "${{ vars.VLLM_BASE_URL || 'http://your-vllm-host:8000' }}",
-            model: "${{ vars.VLLM_MODEL || 'Qwen/Qwen2.5-1.5B-Instruct' }}",
+            baseUrl: "${{ vars.VLLM_BASE_URL }}",
+            model: "${{ vars.VLLM_MODEL }}",
             apiKey: "",
             targetLanguage: "${{ vars.VLLM_TARGET_LANGUAGE || 'Traditional Chinese' }}",
-            maxTokens: 700
+            maxTokens: 512
           };
           EOF
 

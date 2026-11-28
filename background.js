@@ -1,16 +1,17 @@
 "use strict";
 
 const DEFAULT_CONFIG = {
-  baseUrl: "http://your-vllm-host:8000",
-  model: "Qwen/Qwen2.5-1.5B-Instruct",
+  baseUrl: "",
+  model: "",
   apiKey: "",
   targetLanguage: "Traditional Chinese",
-  maxTokens: 700,
+  maxTokens: 512,
   ...(window.VULTR_LLM_CONFIG || {})
 };
 
 const STORAGE_CONFIG_KEY = "vultr_llm_config";
 const STORAGE_JOBS_KEY = "vultr_llm_jobs";
+const REQUEST_TIMEOUT_MS = 90_000;
 
 const MODES = {
   translate: {
@@ -20,7 +21,7 @@ const MODES = {
       `Translate the selected text into ${config.targetLanguage}.`,
       "Preserve names, URLs, code, numbers, and formatting where practical.",
       "If the text has multiple possible meanings, choose the most likely meaning from context.",
-      "After the translation, add a concise Digest section with the key point only when it helps.",
+      "Return only the translation.",
       "",
       "Selected text:",
       text
@@ -108,62 +109,161 @@ function makeJob(mode, text, sourceUrl) {
   };
 }
 
-function systemPrompt() {
+function systemPrompt(mode, config) {
+  if (mode === "translate") {
+    return [
+      "You are a translator.",
+      `Translate the user text to ${config.targetLanguage}.`,
+      "Output only the translation.",
+      "Preserve names, URLs, code, numbers, and formatting.",
+      "Do not explain. Do not think step by step."
+    ].join(" ");
+  }
+
   return [
-    "You are a precise translation and reading assistant.",
-    "Keep meaning faithful to the source text.",
+    "You are a concise translation and reading assistant.",
+    "Follow the requested output format and keep meaning faithful.",
     "Do not invent context, citations, or facts.",
-    "When translating, preserve technical terms, names, URLs, code, and numbers."
+    "Preserve technical terms, names, URLs, code, and numbers.",
+    "Do not reveal chain-of-thought or hidden reasoning."
   ].join(" ");
+}
+
+function stripReasoning(text) {
+  return String(text || "")
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/<think>[\s\S]*$/gi, "")
+    .trim();
 }
 
 function extractModelText(payload) {
   const choice = payload && payload.choices && payload.choices[0];
   const content = choice && choice.message && choice.message.content;
-  if (typeof content === "string" && content.trim()) return content.trim();
-  throw new Error("The vLLM response did not include choices[0].message.content");
+  const cleanContent = stripReasoning(content);
+  if (cleanContent) return cleanContent;
+  throw new Error("The LLM response did not include choices[0].message.content");
 }
 
-async function callVllm(mode, text) {
+function extractStreamText(payload) {
+  const choice = payload && payload.choices && payload.choices[0];
+  const delta = choice && choice.delta && choice.delta.content;
+  if (typeof delta === "string") return delta;
+
+  const content = choice && choice.message && choice.message.content;
+  return typeof content === "string" ? content : "";
+}
+
+async function readStream(response, onUpdate) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let result = "";
+
+  function processLine(line) {
+    if (!line.startsWith("data:")) return;
+    const data = line.slice(5).trim();
+    if (!data || data === "[DONE]") return;
+
+    let payload;
+    try {
+      payload = JSON.parse(data);
+    } catch (_) {
+      return;
+    }
+
+    const chunk = extractStreamText(payload);
+    if (!chunk) return;
+    result += chunk;
+    if (onUpdate) onUpdate(result);
+  }
+
+  while (true) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() || "";
+
+    for (const line of lines) {
+      processLine(line);
+    }
+
+    if (done) break;
+  }
+
+  processLine(buffer);
+
+  if (!result.trim()) {
+    throw new Error("The LLM stream completed without returning text");
+  }
+  return result.trim();
+}
+
+async function callVllm(mode, text, onUpdate) {
   const config = await getConfig();
   const baseUrl = normalizeBaseUrl(config.baseUrl);
   const modeDef = MODES[mode] || MODES.translate;
 
-  if (!baseUrl) throw new Error("Missing vLLM base URL. Open extension options.");
-  if (!config.model) throw new Error("Missing vLLM model. Open extension options.");
-  if (!config.apiKey) throw new Error("Missing vLLM API key. Open extension options.");
+  if (!baseUrl) throw new Error("Missing LLM base URL. Open extension options.");
+  if (!config.model) throw new Error("Missing LLM model. Open extension options.");
 
-  const response = await fetch(`${baseUrl}/v1/chat/completions`, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${config.apiKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      model: config.model,
-      messages: [
-        { role: "system", content: systemPrompt() },
-        { role: "user", content: modeDef.userPrompt(text, config) }
-      ],
-      max_tokens: config.maxTokens,
-      temperature: 0.1
-    })
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const headers = { "Content-Type": "application/json" };
+  if (config.apiKey) headers.Authorization = `Bearer ${config.apiKey}`;
 
-  const bodyText = await response.text();
-  let payload = null;
   try {
-    payload = bodyText ? JSON.parse(bodyText) : {};
-  } catch (_) {
-    payload = null;
-  }
+    const response = await fetch(`${baseUrl}/v1/chat/completions`, {
+      method: "POST",
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: config.model,
+        messages: [
+          { role: "system", content: systemPrompt(mode, config) },
+          { role: "user", content: modeDef.userPrompt(text, config) }
+        ],
+        max_tokens: config.maxTokens,
+        temperature: 0,
+        chat_template_kwargs: {
+          enable_thinking: false
+        },
+        stream: true
+      })
+    });
 
-  if (!response.ok) {
-    const detail = payload && payload.error && (payload.error.message || payload.error);
-    throw new Error(detail || `vLLM HTTP ${response.status}: ${bodyText.slice(0, 500)}`);
-  }
+    if (!response.ok) {
+      const bodyText = await response.text();
+      let payload = null;
+      try {
+        payload = bodyText ? JSON.parse(bodyText) : {};
+      } catch (_) {
+        payload = null;
+      }
 
-  return extractModelText(payload);
+      const detail = payload && payload.error && (payload.error.message || payload.error);
+      throw new Error(detail || `LLM HTTP ${response.status}: ${bodyText.slice(0, 500)}`);
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+    if (response.body && contentType.includes("text/event-stream")) {
+      return stripReasoning(await readStream(response, (partialResult) => {
+        if (onUpdate) onUpdate(stripReasoning(partialResult));
+      }));
+    }
+
+    const payload = await response.json();
+    const result = extractModelText(payload);
+    if (onUpdate) onUpdate(result);
+    return result;
+  } catch (error) {
+    if (error && error.name === "AbortError") {
+      throw new Error("The LLM request timed out after 90 seconds");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 async function getActiveTabSelection() {
@@ -281,7 +381,16 @@ async function runTextInline(mode, text, sourceUrl, tab) {
   await saveJob(job);
 
   try {
-    const result = await callVllm(mode, cleanText);
+    let lastOverlayUpdate = 0;
+    const result = await callVllm(mode, cleanText, (partialResult) => {
+      const now = Date.now();
+      if (now - lastOverlayUpdate < 75) return;
+      lastOverlayUpdate = now;
+      browser.tabs.sendMessage(tab.id, {
+        type: "vultr-overlay-stream",
+        result: partialResult
+      }).catch(() => {});
+    });
     await saveJob({
       ...job,
       status: "done",

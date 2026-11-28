@@ -8,6 +8,9 @@
   let host = null;
   let shadow = null;
   let resultText = "";
+  let outsideClickController = null;
+  let dismissed = false;
+  let closingPanel = false;
 
   function modeTitle(mode) {
     if (mode === "digest") return "Digest";
@@ -50,14 +53,24 @@
   }
 
   function ensurePanel() {
-    const old = document.getElementById(HOST_ID);
-    if (old) old.remove();
+    if (host) {
+      closePanel({ markDismissed: false });
+    } else {
+      const old = document.getElementById(HOST_ID);
+      if (old) old.remove();
+    }
 
     host = document.createElement("div");
     host.id = HOST_ID;
+    host.popover = "auto";
     host.style.all = "initial";
     host.style.position = "fixed";
     host.style.zIndex = "2147483647";
+    host.style.background = "transparent";
+    host.style.border = "0";
+    host.style.margin = "0";
+    host.style.overflow = "visible";
+    host.style.padding = "0";
 
     const position = getPanelPosition();
     host.style.left = `${position.left}px`;
@@ -212,13 +225,100 @@
     shadow.querySelector(".close").addEventListener("click", closePanel);
     shadow.querySelector(".copy").addEventListener("click", copyResult);
     document.documentElement.appendChild(host);
+    startDismissBehavior();
   }
 
-  function closePanel() {
-    if (host) host.remove();
+  function supportsNativePopover() {
+    return host && typeof host.showPopover === "function" && typeof host.hidePopover === "function";
+  }
+
+  function isNativePopoverOpen() {
+    try {
+      return Boolean(host && host.matches(":popover-open"));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function closePanel(options = {}) {
+    if (closingPanel) return;
+    closingPanel = true;
+
+    const {
+      markDismissed = true,
+      skipHidePopover = false
+    } = options;
+
+    if (markDismissed) dismissed = true;
+    stopWatchingOutsideClicks();
+    if (host) {
+      host.removeEventListener("toggle", closePanelWhenPopoverCloses);
+
+      if (!skipHidePopover && supportsNativePopover() && isNativePopoverOpen()) {
+        try {
+          host.hidePopover();
+        } catch (_) {}
+      }
+
+      host.remove();
+    }
     host = null;
     shadow = null;
     resultText = "";
+    closingPanel = false;
+  }
+
+  function closePanelWhenPopoverCloses(event) {
+    if (!host || event.target !== host || closingPanel) return;
+    if (event.newState === "closed" || !isNativePopoverOpen()) {
+      closePanel({ skipHidePopover: true });
+    }
+  }
+
+  function isPanelEvent(event) {
+    if (!host) return false;
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    return path.includes(host) || event.target === host || host.contains(event.target);
+  }
+
+  function closePanelOnOutsideClick(event) {
+    if (!host || isPanelEvent(event)) return;
+    closePanel();
+  }
+
+  function stopWatchingOutsideClicks() {
+    if (!outsideClickController) return;
+    outsideClickController.abort();
+    outsideClickController = null;
+  }
+
+  function watchOutsideClicks() {
+    stopWatchingOutsideClicks();
+    outsideClickController = new AbortController();
+    const options = {
+      capture: true,
+      signal: outsideClickController.signal
+    };
+
+    document.addEventListener("pointerdown", closePanelOnOutsideClick, options);
+    document.addEventListener("contextmenu", closePanelOnOutsideClick, options);
+  }
+
+  function startDismissBehavior() {
+    stopWatchingOutsideClicks();
+
+    if (supportsNativePopover()) {
+      host.addEventListener("toggle", closePanelWhenPopoverCloses);
+
+      try {
+        host.showPopover();
+        return;
+      } catch (_) {
+        host.removeEventListener("toggle", closePanelWhenPopoverCloses);
+      }
+    }
+
+    watchOutsideClicks();
   }
 
   async function copyResult() {
@@ -233,6 +333,7 @@
   }
 
   function renderLoading(mode) {
+    dismissed = false;
     ensurePanel();
     resultText = "";
     shadow.querySelector(".title").textContent = `Vultr LLM ${modeTitle(mode)}`;
@@ -244,6 +345,7 @@
   }
 
   function renderResult(text) {
+    if (dismissed) return;
     if (!shadow) ensurePanel();
     resultText = text || "";
     const body = shadow.querySelector(".body");
@@ -253,7 +355,19 @@
     shadow.querySelector(".copy").hidden = !resultText;
   }
 
+  function renderStream(text) {
+    if (dismissed) return;
+    if (!shadow) ensurePanel();
+    resultText = text || "";
+    const body = shadow.querySelector(".body");
+    body.className = "body";
+    body.textContent = resultText || "Waiting for the first token...";
+    shadow.querySelector(".subtitle").textContent = "Receiving the response from the LLM server.";
+    shadow.querySelector(".copy").hidden = true;
+  }
+
   function renderError(message) {
+    if (dismissed) return;
     if (!shadow) ensurePanel();
     resultText = "";
     const body = shadow.querySelector(".body");
@@ -273,6 +387,11 @@
 
     if (message.type === "vultr-overlay-result") {
       renderResult(message.result || "");
+      return Promise.resolve({ ok: true });
+    }
+
+    if (message.type === "vultr-overlay-stream") {
+      renderStream(message.result || "");
       return Promise.resolve({ ok: true });
     }
 

@@ -22,17 +22,17 @@
     <form id="form" class="settings">
       <label class="field">
         <span>Base URL</span>
-        <input id="baseUrl" type="url" required>
+        <input id="baseUrl" type="url" placeholder="http://your-mac-mini.local:8000" required>
       </label>
 
       <label class="field">
         <span>Model</span>
-        <input id="model" type="text" required>
+        <input id="model" type="text" placeholder="Model ID exposed by your server" required>
       </label>
 
       <label class="field">
-        <span>API Key</span>
-        <input id="apiKey" type="password" autocomplete="off" required>
+        <span>API Key (optional)</span>
+        <input id="apiKey" type="password" autocomplete="off">
       </label>
 
       <label class="field">
@@ -42,7 +42,7 @@
 
       <label class="field">
         <span>Max Tokens</span>
-        <input id="maxTokens" type="number" min="64" max="4096" step="1" required>
+        <input id="maxTokens" type="number" min="16" max="4096" step="1" required>
       </label>
 
       <div class="actions">
